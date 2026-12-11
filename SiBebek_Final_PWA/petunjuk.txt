@@ -1,0 +1,198 @@
+==================================================
+              PETUNJUK PROYEK SIBEBEK V4
+          SISTEM PENGELOLAAN PANGAN SIRKULAR
+==================================================
+
+A. IDENTITAS PROYEK
+
+Nama Aplikasi  : SiBebek
+Versi          : V4.0
+Jenis          : Prototipe Aplikasi Web / PWA
+Wilayah        : RW 01 Batu Nunggal
+Bahasa         : Indonesia
+
+Tujuan:
+Mendukung pencatatan pelaporan, penjemputan,
+pemilahan, monitoring, dan verifikasi sisa pangan
+berbasis masyarakat.
+
+
+B. STRUKTUR FILE
+
+SiBebek_Final_PWA/
+|
+|-- index.html
+|-- home.css
+|-- home.js
+|
+|-- app.html
+|-- style.css
+|-- script.js
+|
+|-- manifest.json
+|-- sw.js
+|-- petunjuk.txt
+|
+|-- assets/
+    |-- icon-192.png
+    |-- icon-512.png
+
+
+C. FUNGSI FILE
+
+1. index.html
+   Homepage dan pengenalan SiBebek.
+
+2. home.css
+   Desain dan tata letak homepage.
+
+3. home.js
+   Popup dan interaksi informasi homepage.
+
+4. app.html
+   Halaman operasional Warga, Petugas, dan Admin.
+
+5. style.css
+   Desain dashboard operasional.
+
+6. script.js
+   Logika login demo, pelaporan, validasi,
+   penugasan, sortir, verifikasi, dan ekspor data.
+
+7. manifest.json
+   Konfigurasi Progressive Web App.
+
+8. sw.js
+   Pengelolaan cache dan dukungan akses offline
+   untuk aset serta halaman yang sudah tersimpan.
+
+
+D. CARA MENJALANKAN
+
+1. Buka folder SiBebek_Final_PWA di Visual Studio Code.
+2. Pastikan seluruh file tersedia.
+3. Buka index.html.
+4. Klik kanan pada file tersebut.
+5. Pilih Open with Live Server.
+6. Chrome akan membuka halaman utama SiBebek.
+
+Contoh URL:
+
+http://127.0.0.1:5500/index.html
+
+Catatan:
+Port dan alamat folder dapat berbeda sesuai
+konfigurasi Live Server.
+
+
+E. AKUN DEMO
+
+PETUGAS
+Username : petugas
+Password : petugasbebek
+
+ADMIN
+Username : admin
+Password : adminbebek
+
+WARGA
+Tidak membutuhkan login.
+
+
+F. ALUR PENGGUNAAN
+
+1. WARGA
+   - Membuka homepage SiBebek.
+   - Memilih akses Warga.
+   - Mengisi formulir sisa pangan.
+   - Mengirim laporan.
+   - Melihat riwayat laporan dari browser yang sama.
+
+2. ADMIN
+   - Memilih akses Admin.
+   - Melakukan login.
+   - Melihat dashboard.
+   - Memvalidasi laporan.
+   - Menugaskan laporan kepada petugas.
+   - Memeriksa hasil sortir.
+   - Memverifikasi penerimaan pakan.
+
+3. PETUGAS
+   - Memilih akses Petugas.
+   - Melakukan login.
+   - Melihat tugas penjemputan.
+   - Memasukkan hasil penimbangan.
+   - Mencatat berat layak pakan dan residu.
+   - Melihat riwayat sortir.
+
+
+G. STATUS LAPORAN
+
+Menunggu Validasi
+Laporan menunggu pemeriksaan admin.
+
+Ditugaskan ke Petugas
+Laporan sudah divalidasi dan diberikan
+kepada petugas untuk penjemputan.
+
+Menunggu Verifikasi Kandang
+Petugas sudah memasukkan hasil sortir.
+
+Selesai / Diterima Kandang
+Admin sudah mengonfirmasi penerimaan.
+
+Ditolak
+Laporan tidak dilanjutkan oleh admin.
+
+
+H. DATA DAN PENYIMPANAN
+
+Prototipe V4 menggunakan:
+
+- localStorage untuk data laporan dan log.
+- sessionStorage untuk sesi login demo.
+- Identitas browser lokal untuk riwayat laporan warga.
+- Cache Service Worker untuk aset dan halaman web.
+
+Data belum menggunakan server database terpusat.
+
+Data dari browser satu perangkat tidak otomatis
+tersinkronisasi dengan browser atau perangkat lain.
+
+
+I. PENGUJIAN YANG DISARANKAN
+
+1. Buka homepage.
+2. Periksa navigasi Tentang, Fitur, Alur Sistem,
+   dan Akses Pengguna.
+3. Uji popup setiap kartu informasi.
+4. Masuk sebagai Warga.
+5. Kirim laporan uji.
+6. Keluar dan masuk sebagai Admin.
+7. Validasi dan tugaskan laporan.
+8. Keluar dan masuk sebagai Petugas.
+9. Input hasil penimbangan.
+10. Masuk kembali sebagai Admin.
+11. Verifikasi hasil pakan.
+12. Uji unduh CSV dan backup JSON.
+13. Uji tampilan pada laptop dan HP.
+
+
+J. KEAMANAN DAN BATASAN
+
+Akun dan password dalam versi ini adalah
+kredensial demonstrasi yang berada di JavaScript.
+
+Autentikasi belum menggunakan backend.
+
+Data lokal dapat diubah atau dihapus melalui
+browser.
+
+Versi ini ditujukan untuk prototipe dan
+demonstrasi akademik, bukan penggunaan produksi
+dengan data warga yang bersifat rahasia.
+
+
+==================================================
+              AKHIR PETUNJUK SIBEBEK V4
+==================================================

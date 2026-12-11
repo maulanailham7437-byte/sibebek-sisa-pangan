@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#176b45">
+
+    <meta name="description"
+        content="Aplikasi operasional SiBebek untuk pelaporan, penjemputan, pemilahan, dan verifikasi sisa pangan.">
+
+    <title>SiBebek | Aplikasi Operasional</title>
+
+    <link rel="icon" href="./assets/icon-192.png" type="image/png">
+    <link rel="manifest" href="./manifest.json">
+
+    <link rel="stylesheet" href="./style.css">
+
+    <script src="./script.js" defer></script>
+
+</head>
+
+
+<body>
+
+    <div class="app-shell">
+
+
+        <!-- =================================
+         HEADER
+    ================================== -->
+
+        <header class="topbar">
+
+            <div class="topbar-main container">
+
+                <a class="brand" href="./index.html" aria-label="Kembali ke halaman utama SiBebek">
+
+                    <span class="brand-mark">🦆</span>
+
+                    <span class="brand-copy">
+
+                        <strong>SiBebek</strong>
+
+                        <small>
+                            Sistem Pangan Sirkular · RW 01 Batu Nunggal
+                        </small>
+
+                    </span>
+
+                    <span class="prototype-tag">
+                        PROTOTIPE V4
+                    </span>
+
+                </a>
+
+
+                <div class="topbar-tools">
+
+
+                    <a href="./index.html" class="btn btn-secondary btn-small home-link">
+                        ← Beranda
+                    </a>
+
+
+                    <div class="clock">
+
+                        <span id="currentDate">
+                            Memuat tanggal...
+                        </span>
+
+                        <strong id="currentTime">
+                            --:--:-- WIB
+                        </strong>
+
+                    </div>
+
+
+                    <div class="account-area" id="accountArea"></div>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- ROLE BAR -->
+
+            <div class="rolebar">
+
+                <div class="container rolebar-inner">
+
+
+                    <div class="role-caption">
+
+                        <span class="online-dot"></span>
+
+                        <span id="roleTitle">
+                            Mode Warga / Supplier
+                        </span>
+
+                    </div>
+
+
+                    <div class="role-switch" id="roleSwitch" aria-label="Pilih akses pengguna">
+
+                        <button type="button" class="role-btn active" data-role="warga" aria-pressed="true">
+                            🏡 Warga
+                        </button>
+
+                        <button type="button" class="role-btn" data-role="petugas" aria-pressed="false">
+                            🛵 Petugas
+                        </button>
+
+                        <button type="button" class="role-btn" data-role="admin" aria-pressed="false">
+                            🛡️ Admin
+                        </button>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- =================================
+         MAIN LAYOUT
+    ================================== -->
+
+        <div class="layout container">
+
+
+            <!-- SIDEBAR -->
+
+            <aside class="sidebar" aria-label="Menu navigasi aplikasi">
+
+
+                <section class="profile-card">
+
+                    <div class="avatar" id="sideAvatar">
+                        W
+                    </div>
+
+                    <div class="profile-copy">
+
+                        <strong id="sideName">
+                            Warga SiBebek
+                        </strong>
+
+                        <span id="sideRole">
+                            Penyumbang sisa pangan
+                        </span>
+
+                    </div>
+
+                </section>
+
+
+                <div class="section-label">
+                    MENU UTAMA
+                </div>
+
+
+                <nav class="side-nav" id="sideNav"></nav>
+
+
+                <section class="flow-card">
+
+                    <div class="flow-heading">
+
+                        <span>♻️</span>
+
+                        <strong>Alur Sirkular</strong>
+
+                    </div>
+
+                    <ol>
+
+                        <li>Warga mengirim laporan sisa pangan.</li>
+
+                        <li>Admin memvalidasi dan menugaskan.</li>
+
+                        <li>Petugas menjemput serta menyortir.</li>
+
+                        <li>Admin memverifikasi pakan di kandang.</li>
+
+                    </ol>
+
+                </section>
+
+
+                <div class="sidebar-note">
+
+                    <span class="note-icon">ℹ️</span>
+
+                    <p>
+                        Data prototipe tersimpan pada browser ini dan
+                        belum tersinkronisasi dengan database terpusat.
+                    </p>
+
+                </div>
+
+
+            </aside>
+
+
+
+            <!-- KONTEN UTAMA -->
+
+            <main class="main-content" id="pageContent" tabindex="-1">
+
+                <div class="loading-state">
+                    Menyiapkan aplikasi SiBebek...
+                </div>
+
+            </main>
+
+
+        </div>
+
+
+
+        <!-- =================================
+         MOBILE NAVIGATION
+    ================================== -->
+
+        <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi aplikasi mobile"></nav>
+
+
+
+        <!-- =================================
+         DIALOG
+    ================================== -->
+
+        <dialog class="app-dialog" id="appDialog" aria-labelledby="dialogTitle">
+
+            <div id="dialogContent"></div>
+
+        </dialog>
+
+
+
+        <!-- =================================
+         TOAST NOTIFICATION
+    ================================== -->
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+
+    </div>
+
+</body>
+
+</html>

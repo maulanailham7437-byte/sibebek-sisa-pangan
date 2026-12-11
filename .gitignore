@@ -1,0 +1,9 @@
+.vscode/
+node_modules/
+.env
+.env.*
+!.env.example
+SiBebek_Final_PWA.zip
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,16 @@
+
+# Abaikan Oracle JDK dari VS Code
+.vscode/oracleJdk-27/
+
+# Dependency
+node_modules/
+
+# File rahasia
+.env
+.env.*
+!.env.example
+
+# File sistem
+.DS_Store
+Thumbs.db
+desktop.ini

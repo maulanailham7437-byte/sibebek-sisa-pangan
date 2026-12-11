@@ -1,0 +1,3563 @@
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#176b45">
+  <meta name="description"
+    content="SiBebek merupakan sistem pengelolaan sisa pangan berbasis masyarakat untuk mendukung pelaporan, penjemputan, pemilahan, dan pemanfaatan sisa pangan.">
+
+  <title>SiBebek | Sistem Pangan Sirkular</title>
+
+  <!-- LEAFLET MAPS CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin="">
+
+  <!-- =================================================
+       CSS SIBEBEK
+  ================================================== -->
+
+  <style>
+
+    :root {
+      --green: #176b45;
+      --green-dark: #105436;
+      --green-light: #eaf5ed;
+      --green-soft: #f4f8f5;
+      --text: #183c29;
+      --muted: #718078;
+      --border: #e2ebe4;
+      --white: #ffffff;
+      --blue: #3676b9;
+      --orange: #d98a37;
+      --purple: #8264b3;
+      --shadow: 0 12px 35px rgba(20,55,35,.07);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 90px;
+    }
+
+    body {
+      background: #ffffff;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      width: min(1160px, calc(100% - 40px));
+      margin: auto;
+    }
+
+    /* =====================================
+       HEADER DAN NAVIGASI
+    ====================================== */
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255,255,255,.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    .header-inner {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: var(--green-light);
+      font-size: 25px;
+    }
+
+    .brand-copy strong,
+    .brand-copy small {
+      display: block;
+    }
+
+    .brand-copy strong {
+      font-size: 19px;
+      line-height: 1.2;
+    }
+
+    .brand-copy small {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .nav-button {
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 650;
+      color: #52665b;
+      transition: .2s;
+    }
+
+    .nav-button:hover {
+      background: var(--green-light);
+      color: var(--green);
+    }
+
+    .nav-icon {
+      margin-right: 4px;
+    }
+
+    .button {
+      border: 0;
+      padding: 12px 19px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 750;
+      transition: .2s;
+      cursor: pointer;
+    }
+
+    .button-primary {
+      color: #ffffff;
+      background: var(--green);
+    }
+
+    .button-primary:hover {
+      background: var(--green-dark);
+      transform: translateY(-2px);
+    }
+
+    .button-outline {
+      color: var(--green);
+      background: white;
+      border: 1px solid #b9d2c1;
+    }
+
+    .button-outline:hover {
+      background: var(--green-light);
+    }
+
+    /* =====================================
+       HERO
+    ====================================== */
+
+    .hero-section {
+      padding: 76px 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 90% 20%, #e6f4e9, transparent 32%),
+        linear-gradient(145deg,#fbfdfb,#f0f7f1);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      align-items: center;
+      gap: 60px;
+    }
+
+    .eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 13px;
+      border: 1px solid #d8eade;
+      border-radius: 30px;
+      background: white;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+    }
+
+    .status-dot,
+    .meta-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #43a66a;
+      flex-shrink: 0;
+    }
+
+    .hero-copy h1 {
+      margin: 23px 0 17px;
+      max-width: 650px;
+      font-size: clamp(36px,5vw,59px);
+      line-height: 1.12;
+      letter-spacing: -.04em;
+    }
+
+    .hero-copy h1 span,
+    .section-heading h2 span {
+      color: var(--green);
+    }
+
+    .hero-description {
+      max-width: 600px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.85;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 27px;
+    }
+
+    .hero-caption {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 430px;
+      margin-top: 26px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .hero-caption span {
+      font-size: 22px;
+    }
+
+    /* MOCKUP EKOSISTEM */
+
+    .hero-visual {
+      min-width: 0;
+    }
+
+    .ecosystem-panel {
+      padding: 27px;
+      border: 1px solid #dceade;
+      border-radius: 25px;
+      background: rgba(255,255,255,.94);
+      box-shadow: var(--shadow);
+    }
+
+    .ecosystem-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .visual-kicker {
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .12em;
+    }
+
+    .ecosystem-heading h2 {
+      margin: 5px 0;
+      font-size: 22px;
+    }
+
+    .ecosystem-heading p {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .ecosystem-badge {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--green-light);
+      font-size: 22px;
+    }
+
+    .ecosystem-center-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 230px;
+      height: 230px;
+      margin: 17px auto;
+    }
+
+    .orbit {
+      position: absolute;
+      border: 1px dashed #acd3b7;
+      border-radius: 50%;
+    }
+
+    .orbit-outer {
+      width: 220px;
+      height: 220px;
+    }
+
+    .orbit-inner {
+      width: 165px;
+      height: 165px;
+      border-style: solid;
+      opacity: .6;
+    }
+
+    .ecosystem-core {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(145deg,#eaf6ed,#d5eadb);
+      box-shadow: 0 0 0 11px rgba(23,107,69,.06);
+    }
+
+    .ecosystem-core span {
+      font-size: 35px;
+    }
+
+    .ecosystem-core strong {
+      font-size: 17px;
+    }
+
+    .ecosystem-core small {
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .ecosystem-roles {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 9px;
+    }
+
+    .role-tile {
+      padding: 13px 5px;
+      text-align: center;
+      border-radius: 12px;
+      background: #f6faf6;
+      border: 1px solid #e7efe8;
+    }
+
+    .role-tile-icon {
+      display: block;
+      font-size: 23px;
+    }
+
+    .role-tile strong,
+    .role-tile small {
+      display: block;
+    }
+
+    .role-tile strong {
+      margin-top: 5px;
+      font-size: 12px;
+    }
+
+    .role-tile small {
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .ecosystem-foot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 17px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    /* =====================================
+       RINGKASAN
+    ====================================== */
+
+    .summary-section {
+      padding: 37px 0;
+      background: white;
+    }
+
+    .summary-heading {
+      margin-bottom: 17px;
+    }
+
+    .summary-heading > span {
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .1em;
+    }
+
+    .summary-heading p {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 15px;
+    }
+
+    .summary-card {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 19px;
+      text-align: left;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: white;
+      transition: .2s;
+      color: var(--text);
+    }
+
+    .summary-card:hover {
+      border-color: #b7d6c0;
+      box-shadow: var(--shadow);
+      transform: translateY(-3px);
+    }
+
+    .summary-icon,
+    .icon-box {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--green-light);
+      font-size: 22px;
+    }
+
+    .summary-icon.blue,
+    .icon-blue {
+      background: #eaf2fb;
+    }
+
+    .summary-icon.orange,
+    .icon-orange {
+      background: #fff1e4;
+    }
+
+    .icon-purple {
+      background: #f1eafb;
+    }
+
+    .summary-content {
+      flex: 1;
+    }
+
+    .summary-number,
+    .summary-title,
+    .summary-content small {
+      display: block;
+    }
+
+    .summary-number {
+      color: var(--green);
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .summary-title {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .summary-content small {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .summary-action {
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    /* =====================================
+       SECTION UMUM
+    ====================================== */
+
+    .section {
+      padding: 78px 0;
+    }
+
+    .section-soft {
+      background: #f5f9f6;
+    }
+
+    .section-heading {
+      max-width: 690px;
+      margin: 0 auto 37px;
+      text-align: center;
+    }
+
+    .section-kicker {
+      display: block;
+      margin-bottom: 11px;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .13em;
+    }
+
+    .section-heading h2 {
+      font-size: clamp(27px,4vw,37px);
+      line-height: 1.25;
+    }
+
+    .section-heading p {
+      margin-top: 11px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .card-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-three {
+      grid-template-columns: repeat(3,minmax(0,1fr));
+    }
+
+    .grid-four {
+      grid-template-columns: repeat(4,minmax(0,1fr));
+    }
+
+    .info-card {
+      padding: 21px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: white;
+      transition: .22s;
+    }
+
+    .info-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+      border-color: #c7ddce;
+    }
+
+    .card-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 21px;
+    }
+
+    .card-index {
+      color: #8b9990;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .07em;
+    }
+
+    .info-card h3 {
+      margin-bottom: 9px;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .info-card p {
+      min-height: 64px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.75;
+    }
+
+    .text-button {
+      margin-top: 16px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      text-align: left;
+    }
+
+    .text-button:hover {
+      color: var(--green-dark);
+    }
+
+    .text-button span {
+      margin-left: 5px;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 13px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .meta-dot.meta-blue {
+      background: var(--blue);
+    }
+
+    .meta-dot.meta-orange {
+      background: var(--orange);
+    }
+
+    .meta-dot.meta-purple {
+      background: var(--purple);
+    }
+
+    /* =====================================
+       ALUR SISTEM
+    ====================================== */
+
+    .workflow-card {
+      position: relative;
+      padding-top: 23px;
+    }
+
+    .workflow-number {
+      display: block;
+      margin-bottom: 15px;
+      color: #a5b7a8;
+      font-size: 13px;
+      font-weight: 850;
+      letter-spacing: .08em;
+    }
+
+    /* =====================================
+       AKSES PENGGUNA
+    ====================================== */
+
+    .access-section {
+      padding: 80px 0;
+      background: white;
+    }
+
+    .access-grid {
+      display: grid;
+      grid-template-columns: repeat(3,minmax(0,1fr));
+      gap: 17px;
+    }
+
+    .access-card {
+      display: flex;
+      flex-direction: column;
+      padding: 23px;
+      border: 1px solid var(--border);
+      border-radius: 19px;
+      background: white;
+      box-shadow: 0 8px 25px rgba(20,55,35,.035);
+      transition: .2s;
+    }
+
+    .access-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .access-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .access-icon {
+      display: grid;
+      place-items: center;
+      width: 49px;
+      height: 49px;
+      border-radius: 14px;
+      background: var(--green-light);
+      font-size: 24px;
+    }
+
+    .access-label {
+      font-size: 9px;
+      font-weight: 850;
+      color: var(--green);
+      letter-spacing: .07em;
+    }
+
+    .access-card h3 {
+      margin-top: 18px;
+      font-size: 18px;
+    }
+
+    .access-description {
+      margin-top: 7px;
+      min-height: 63px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .access-divider {
+      height: 1px;
+      margin: 18px 0;
+      background: var(--border);
+    }
+
+    .access-list-title {
+      margin-bottom: 9px;
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .access-list {
+      min-height: 94px;
+      padding-left: 17px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 2;
+    }
+
+    .access-button {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+      padding: 13px 15px;
+      color: white;
+      background: var(--green);
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 750;
+      transition: .2s;
+    }
+
+    .access-button:hover {
+      background: var(--green-dark);
+    }
+
+    .access-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 22px;
+      padding: 15px;
+      border-radius: 12px;
+      background: #f2f7f3;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    /* =====================================
+       MAPS DIGITAL DAN JAM REALTIME
+    ====================================== */
+
+    .location-section {
+      padding: 78px 0;
+      background: #f3f8f4;
+    }
+
+    .location-layout {
+      display: grid;
+      grid-template-columns: minmax(0,1.4fr) minmax(260px,.6fr);
+      gap: 17px;
+      align-items: stretch;
+    }
+
+    .map-card,
+    .clock-card,
+    .location-info-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 19px;
+      box-shadow: 0 7px 24px rgba(20,55,35,.04);
+    }
+
+    .map-card {
+      min-width: 0;
+      padding: 21px;
+    }
+
+    .map-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 18px;
+    }
+
+    .map-heading h3 {
+      font-size: 18px;
+    }
+
+    .map-heading p {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .map-badge {
+      height: fit-content;
+      padding: 7px 10px;
+      border-radius: 30px;
+      background: #e8f5ec;
+      color: var(--green);
+      font-size: 9px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .map-container {
+      position: relative;
+      height: 340px;
+      width: 100%;
+      overflow: hidden;
+      border: 1px solid #dce9df;
+      border-radius: 14px;
+      background: #edf5ef;
+    }
+
+    #sibebekMap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-placeholder {
+      position: absolute;
+      z-index: 400;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      text-align: center;
+      background: linear-gradient(140deg,#edf7f0,#e4f0e8);
+    }
+
+    .map-placeholder[hidden] {
+      display: none;
+    }
+
+    .map-placeholder-icon {
+      margin-bottom: 10px;
+      font-size: 40px;
+    }
+
+    .map-placeholder strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .map-placeholder p {
+      max-width: 310px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .map-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 15px;
+    }
+
+    .map-button {
+      padding: 11px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--green);
+      color: white;
+      font-size: 11px;
+      font-weight: 750;
+      transition: .2s;
+    }
+
+    .map-button:hover {
+      background: var(--green-dark);
+    }
+
+    .map-button.secondary {
+      color: var(--green);
+      background: #eaf4ec;
+    }
+
+    .map-button:disabled {
+      cursor: not-allowed;
+      opacity: .45;
+    }
+
+    .map-status {
+      margin-top: 13px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: #f3f7f4;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .map-status.success {
+      background: #e8f6eb;
+      color: var(--green);
+    }
+
+    .map-status.error {
+      background: #fff0ed;
+      color: #b74232;
+    }
+
+    .location-details {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 9px;
+      margin-top: 13px;
+    }
+
+    .location-item {
+      padding: 11px;
+      min-width: 0;
+      background: #f6f9f6;
+      border: 1px solid #e8eee9;
+      border-radius: 10px;
+    }
+
+    .location-item small,
+    .location-item strong {
+      display: block;
+    }
+
+    .location-item small {
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .location-item strong {
+      overflow-wrap: anywhere;
+      font-size: 12px;
+    }
+
+    .map-note {
+      margin-top: 13px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.7;
+    }
+
+    .location-side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .clock-card {
+      padding: 22px;
+      min-height: 210px;
+      color: white;
+      background: #133e2d;
+      border-color: #133e2d;
+    }
+
+    .clock-kicker {
+      color: #a7dec0;
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .1em;
+    }
+
+    .clock-card h3 {
+      margin-top: 7px;
+      font-size: 17px;
+    }
+
+    .clock-time {
+      margin: 24px 0 5px;
+      font-size: clamp(35px,5vw,47px);
+      font-weight: 850;
+      letter-spacing: -.04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-date {
+      color: #d0e5d5;
+      font-size: 12px;
+    }
+
+    .clock-zone {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+      color: #b8d6c1;
+      font-size: 10px;
+    }
+
+    .clock-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #55d49c;
+    }
+
+    .location-info-card {
+      padding: 18px;
+    }
+
+    .location-info-card h3 {
+      margin-bottom: 7px;
+      font-size: 14px;
+    }
+
+    .location-info-card p {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    /* =====================================
+       PENUTUP
+    ====================================== */
+
+    .closing-section {
+      padding: 55px 0;
+      background: linear-gradient(120deg,#145a38,#176b45);
+      color: white;
+    }
+
+    .closing-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .closing-label {
+      color: #b7dfc1;
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .13em;
+    }
+
+    .closing-inner h2 {
+      max-width: 680px;
+      margin: 10px 0;
+      font-size: clamp(23px,4vw,34px);
+      line-height: 1.3;
+    }
+
+    .closing-inner p {
+      color: #d5e9db;
+      font-size: 12px;
+    }
+
+    .closing-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 15px;
+      padding: 13px 18px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: white;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* =====================================
+       FOOTER
+    ====================================== */
+
+    .site-footer {
+      padding: 27px 0;
+      background: #f8faf8;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .footer-brand strong,
+    .footer-brand small {
+      display: block;
+    }
+
+    .footer-brand strong {
+      font-size: 15px;
+    }
+
+    .footer-brand small {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .footer-inner > p {
+      max-width: 440px;
+      color: var(--muted);
+      font-size: 10px;
+      text-align: center;
+    }
+
+    .footer-top {
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* =====================================
+       DIALOG POPUP
+    ====================================== */
+
+    dialog {
+      width: min(480px,calc(100% - 30px));
+      max-height: 85vh;
+      margin: auto;
+      border: 0;
+      border-radius: 19px;
+      padding: 0;
+      box-shadow: 0 20px 70px rgba(0,0,0,.2);
+      color: var(--text);
+    }
+
+    dialog::backdrop {
+      background: rgba(11,32,20,.58);
+      backdrop-filter: blur(4px);
+    }
+
+    .dialog-content {
+      position: relative;
+      padding: 28px;
+    }
+
+    .dialog-close {
+      position: absolute;
+      top: 12px;
+      right: 15px;
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 50%;
+      background: #edf4ee;
+      color: var(--text);
+      font-size: 23px;
+      cursor: pointer;
+    }
+
+    .dialog-content h2 {
+      margin: 6px 35px 12px 0;
+      font-size: 22px;
+    }
+
+    .dialog-content p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .dialog-content ul {
+      margin: 14px 0;
+      padding-left: 19px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 2;
+    }
+
+    /* =====================================
+       LOGIN MODAL
+    ====================================== */
+
+    .login-kicker {
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .12em;
+    }
+
+    .login-form {
+      display: grid;
+      gap: 13px;
+      margin-top: 20px;
+    }
+
+    .login-form label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .login-form input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #dce8df;
+      border-radius: 10px;
+      outline: none;
+      font-size: 13px;
+    }
+
+    .login-form input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(23,107,69,.09);
+    }
+
+    .login-submit {
+      width: 100%;
+      margin-top: 3px;
+      padding: 13px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--green);
+      color: white;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .login-submit:hover {
+      background: var(--green-dark);
+    }
+
+    .login-error {
+      display: none;
+      padding: 10px;
+      border-radius: 9px;
+      background: #fff0ed;
+      color: #b74232;
+      font-size: 11px;
+    }
+
+    .login-error.show {
+      display: block;
+    }
+
+    .login-note {
+      margin-top: 13px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.7;
+    }
+
+    /* =====================================
+       TOAST
+    ====================================== */
+
+    .toast {
+      position: fixed;
+      z-index: 3000;
+      left: 50%;
+      bottom: 22px;
+      transform: translate(-50%,20px);
+      padding: 11px 17px;
+      border-radius: 10px;
+      background: #183c29;
+      color: white;
+      font-size: 11px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%,0);
+    }
+
+    /* =====================================
+       RESPONSIVE TABLET
+    ====================================== */
+
+    @media (max-width:950px) {
+
+      .header-inner {
+        flex-wrap: wrap;
+        padding: 12px 0;
+      }
+
+      .main-nav {
+        order: 3;
+        width: 100%;
+      }
+
+      .hero-grid {
+        gap: 30px;
+      }
+
+      .grid-four {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+      }
+
+      .location-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .location-side {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+    }
+
+    /* =====================================
+       RESPONSIVE MOBILE
+    ====================================== */
+
+    @media (max-width:650px) {
+
+      .container {
+        width: min(100% - 26px,1160px);
+      }
+
+      .header-inner {
+        justify-content: center;
+      }
+
+      .brand {
+        margin-right: auto;
+      }
+
+      .header-cta {
+        display: none;
+      }
+
+      .main-nav {
+        justify-content: flex-start;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 4px;
+      }
+
+      .nav-button {
+        flex-shrink: 0;
+        font-size: 10px;
+      }
+
+      .hero-section {
+        padding: 48px 0;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-copy h1 {
+        font-size: 39px;
+      }
+
+      .ecosystem-panel {
+        padding: 17px;
+      }
+
+      .summary-grid,
+      .grid-three,
+      .access-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-four {
+        grid-template-columns: 1fr;
+      }
+
+      .section,
+      .access-section,
+      .location-section {
+        padding: 55px 0;
+      }
+
+      .summary-card {
+        padding: 15px;
+      }
+
+      .closing-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .footer-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .footer-inner > p {
+        text-align: left;
+      }
+
+      .location-side {
+        display: flex;
+      }
+
+      .map-card {
+        padding: 14px;
+      }
+
+      .map-heading {
+        flex-direction: column;
+      }
+
+      .map-container {
+        height: 300px;
+      }
+
+      .map-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .map-button {
+        width: 100%;
+      }
+
+      .dialog-content {
+        padding: 23px;
+      }
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+<!-- =================================================
+     HEADER DAN NAVIGASI
+================================================== -->
+
+<header class="site-header">
+
+  <div class="container header-inner">
+
+    <a href="#beranda" class="brand">
+
+      <span class="brand-mark">🦆</span>
+
+      <span class="brand-copy">
+        <strong>SiBebek</strong>
+        <small>Sistem Pangan Sirkular</small>
+      </span>
+
+    </a>
+
+    <nav class="main-nav" aria-label="Navigasi utama">
+
+      <a href="#tentang" class="nav-button">ℹ️ Tentang</a>
+
+      <a href="#fitur" class="nav-button">⚙️ Fitur</a>
+
+      <a href="#alur" class="nav-button">🔄 Alur Sistem</a>
+
+      <a href="#akses" class="nav-button">👥 Akses Pengguna</a>
+
+      <a href="#lokasi" class="nav-button">📍 Maps Digital</a>
+
+    </nav>
+
+    <a href="#akses" class="button button-primary header-cta">
+      Mulai Sekarang →
+    </a>
+
+  </div>
+
+</header>
+
+
+<main id="top">
+
+  <!-- =================================================
+       HERO SECTION
+  ================================================== -->
+
+  <section class="hero-section" id="beranda">
+
+    <div class="container hero-grid">
+
+      <div class="hero-copy">
+
+        <div class="eyebrow-pill">
+          <span class="status-dot"></span>
+          PROTOTIPE SISTEM PANGAN SIRKULAR
+        </div>
+
+        <h1>
+          Mengubah Sisa Pangan Menjadi
+          <span>Manfaat Baru.</span>
+        </h1>
+
+        <p class="hero-description">
+          SiBebek merupakan prototipe sistem pengelolaan sisa pangan
+          berbasis masyarakat yang membantu proses pelaporan,
+          pengumpulan, pemilahan, hingga pencatatan pemanfaatan
+          sisa pangan sebagai pakan ternak.
+        </p>
+
+        <div class="hero-actions">
+
+          <a href="#akses" class="button button-primary">
+            Akses Aplikasi →
+          </a>
+
+          <a href="#tentang" class="button button-outline">
+            Pelajari SiBebek
+          </a>
+
+        </div>
+
+        <div class="hero-caption">
+          <span>♻️</span>
+          <p>
+            Bersama membangun pengelolaan pangan yang lebih
+            terarah dan berkelanjutan.
+          </p>
+        </div>
+
+      </div>
+
+
+      <!-- MOCKUP EKOSISTEM -->
+
+      <div class="hero-visual">
+
+        <div class="ecosystem-panel">
+
+          <div class="ecosystem-heading">
+
+            <div>
+              <span class="visual-kicker">
+                SI BEBEK ECOSYSTEM
+              </span>
+
+              <h2>Food Circular System</h2>
+
+              <p>
+                Kolaborasi tiga peran dalam satu alur pengelolaan.
+              </p>
+            </div>
+
+            <span class="ecosystem-badge">♻️</span>
+
+          </div>
+
+          <div class="ecosystem-center-wrap">
+
+            <div class="orbit orbit-outer"></div>
+            <div class="orbit orbit-inner"></div>
+
+            <div class="ecosystem-core">
+              <span>🦆</span>
+              <strong>SiBebek</strong>
+              <small>Smart Food Cycle</small>
+            </div>
+
+          </div>
+
+          <div class="ecosystem-roles">
+
+            <article class="role-tile">
+              <span class="role-tile-icon">🏡</span>
+              <strong>Warga</strong>
+              <small>Melaporkan</small>
+            </article>
+
+            <article class="role-tile">
+              <span class="role-tile-icon">🛵</span>
+              <strong>Petugas</strong>
+              <small>Menjemput &amp; sortir</small>
+            </article>
+
+            <article class="role-tile">
+              <span class="role-tile-icon">🛡️</span>
+              <strong>Admin</strong>
+              <small>Validasi &amp; pantau</small>
+            </article>
+
+          </div>
+
+          <div class="ecosystem-foot">
+            <span class="status-dot"></span>
+            Pengelolaan Sisa Pangan Terintegrasi
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =================================================
+       RINGKASAN SISTEM
+  ================================================== -->
+
+  <section class="summary-section" id="ringkasan">
+
+    <div class="container">
+
+      <div class="summary-heading">
+        <span>RINGKASAN SISTEM</span>
+        <p>
+          Kenali gambaran utama SiBebek melalui tiga informasi berikut.
+        </p>
+      </div>
+
+      <div class="summary-grid">
+
+        <button type="button"
+          class="summary-card"
+          data-detail="summary-users">
+
+          <span class="summary-icon">👥</span>
+
+          <span class="summary-content">
+            <strong class="summary-number">3</strong>
+            <span class="summary-title">Peran Pengguna</span>
+            <small>Warga, Petugas, dan Admin</small>
+          </span>
+
+          <span class="summary-action">Lihat detail ↗</span>
+
+        </button>
+
+
+        <button type="button"
+          class="summary-card"
+          data-detail="summary-process">
+
+          <span class="summary-icon blue">🔄</span>
+
+          <span class="summary-content">
+            <strong class="summary-number">4</strong>
+            <span class="summary-title">Tahap Pengelolaan</span>
+            <small>Pelaporan sampai verifikasi</small>
+          </span>
+
+          <span class="summary-action">Lihat detail ↗</span>
+
+        </button>
+
+
+        <button type="button"
+          class="summary-card"
+          data-detail="summary-purpose">
+
+          <span class="summary-icon orange">🌱</span>
+
+          <span class="summary-content">
+            <strong class="summary-number">1</strong>
+            <span class="summary-title">Tujuan Bersama</span>
+            <small>Mendukung pangan sirkular</small>
+          </span>
+
+          <span class="summary-action">Lihat detail ↗</span>
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =================================================
+       TENTANG SIBEBEK
+  ================================================== -->
+
+  <section class="section section-soft" id="tentang">
+
+    <div class="container">
+
+      <div class="section-heading">
+
+        <span class="section-kicker">MENGENAL SISTEM</span>
+
+        <h2>Apa Itu <span>SiBebek?</span></h2>
+
+        <p>
+          Kenali konsep, tujuan, dan manfaat SiBebek.
+          Pilih salah satu kartu untuk membaca penjelasan lebih lengkap.
+        </p>
+
+      </div>
+
+      <div class="card-grid grid-three">
+
+        <article class="info-card">
+
+          <div class="card-topline">
+            <span class="icon-box">🦆</span>
+            <span class="card-index">01 / SISTEM</span>
+          </div>
+
+          <h3>Sistem Pengelolaan Sisa Pangan</h3>
+
+          <p>
+            Platform pencatatan yang menghubungkan warga,
+            petugas, dan admin dalam proses pengelolaan sisa pangan.
+          </p>
+
+          <button class="text-button" data-detail="about-system">
+            Lihat penjelasan ↗
+          </button>
+
+        </article>
+
+
+        <article class="info-card">
+
+          <div class="card-topline">
+            <span class="icon-box icon-blue">🎯</span>
+            <span class="card-index">02 / TUJUAN</span>
+          </div>
+
+          <h3>Tujuan</h3>
+
+          <p>
+            Membantu proses pengelolaan sisa pangan agar lebih
+            tertata, terdokumentasi, dan mudah dipantau.
+          </p>
+
+          <button class="text-button" data-detail="about-purpose">
+            Lihat penjelasan ↗
+          </button>
+
+        </article>
+
+
+        <article class="info-card">
+
+          <div class="card-topline">
+            <span class="icon-box icon-orange">🌍</span>
+            <span class="card-index">03 / MANFAAT</span>
+          </div>
+
+          <h3>Manfaat</h3>
+
+          <p>
+            Mendukung pengurangan sisa pangan yang tidak termanfaatkan
+            dan pemanfaatan yang lebih berkelanjutan.
+          </p>
+
+          <button class="text-button" data-detail="about-benefit">
+            Lihat penjelasan ↗
+          </button>
+
+        </article>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =================================================
+       FITUR APLIKASI
+  ================================================== -->
+
+  <section class="section" id="fitur">
+
+    <div class="container">
+
+      <div class="section-heading">
+
+        <span class="section-kicker">FITUR APLIKASI</span>
+
+        <h2>Satu Sistem, Berbagai <span>Fungsi.</span></h2>
+
+        <p>
+          Setiap fitur mendukung proses pengelolaan.
+          Pilih kartu untuk melihat rincian fungsinya.
+        </p>
+
+      </div>
+
+      <div class="card-grid grid-four">
+
+        <article class="info-card">
+
+          <div class="card-topline">
+            <span class="icon-box">📝</span>
+            <span class="card-index">FITUR 01</span>
+          </div>
+
+          <h3>Pelaporan Sisa Pangan</h3>
+
+          <p>
+            Warga menyampaikan jenis, estimasi berat,
+            wilayah, dan lokasi sisa pangan.
+          </p>
+
+          <div class="card-meta">
+            <span class="meta-dot"></span>
+            Akses Warga
+          </div>
+
+          <button class="text-button" data-detail="feature-report">
+            Lihat detail fitur ↗
+          </button>
+
+        </article>
+
+
+        <article class="info-card">
+
+          <div class="card-topline">
+            <span class="icon-box icon-blue">🛵</span>
+            <span class="card-index">FITUR 02</span>
+          </div>
+
+          <h3>Penjemputan &amp; Sortir</h3>
+
+          <p>
+            Petugas melakukan penjemputan, penimbangan,
+            dan pemilahan sisa pangan.
+          </p>
+
+          <div class="card-meta">
+            <span class="meta-dot meta-blue"></span>
+            Akses Petugas
+          </div>
+
+          <button class="text-button" data-detail="feature-pickup">
+            Lihat detail fitur ↗
+          </button>
+
+        </article>
+
+
+        <article class="info-card">
+
+          <div class="card-topline">
+            <span class="icon-box icon-orange">📊</span>
+            <span class="card-index">FITUR 03</span>
+          </div>
+
+          <h3>Monitoring &amp; Validasi</h3>
+
+          <p>
+            Admin mengelola laporan, memantau aktivitas,
+            dan memverifikasi hasil pemilahan.
+          </p>
+
+          <div class="card-meta">
+            <span class="meta-dot meta-orange"></span>
+            Akses Admin
+          </div>
+
+          <button class="text-button" data-detail="feature-monitor">
+            Lihat detail fitur ↗
+          </button>
+
+        </article>
+
+
+        <article class="info-card">
+
+          <div class="card-topline">
+            <span class="icon-box icon-purple">📋</span>
+            <span class="card-index">FITUR 04</span>
+          </div>
+
+          <h3>Riwayat Aktivitas</h3>
+
+          <p>
+            Pencatatan perubahan status dan hasil pengelolaan
+            sebagai dokumentasi sistem.
+          </p>
+
+          <div class="card-meta">
+            <span class="meta-dot meta-purple"></span>
+            Pencatatan Sistem
+          </div>
+
+          <button class="text-button" data-detail="feature-history">
+            Lihat detail fitur ↗
+          </button>
+
+        </article>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =================================================
+       ALUR SISTEM
+  ================================================== -->
+
+  <section class="section section-soft" id="alur">
+
+    <div class="container">
+
+      <div class="section-heading">
+
+        <span class="section-kicker">MEKANISME SISTEM</span>
+
+        <h2>Bagaimana <span>SiBebek Bekerja?</span></h2>
+
+        <p>
+          Pengelolaan dilakukan melalui empat tahapan
+          yang saling berhubungan.
+        </p>
+
+      </div>
+
+      <div class="card-grid grid-four">
+
+        <article class="info-card workflow-card">
+
+          <span class="workflow-number">01</span>
+
+          <span class="icon-box">🏡</span>
+
+          <h3>Pelaporan Warga</h3>
+
+          <p>
+            Warga melaporkan jenis, estimasi berat,
+            wilayah, dan lokasi sisa pangan.
+          </p>
+
+          <button class="text-button" data-detail="step-report">
+            Lihat tahapan ↗
+          </button>
+
+        </article>
+
+
+        <article class="info-card workflow-card">
+
+          <span class="workflow-number">02</span>
+
+          <span class="icon-box icon-blue">🛡️</span>
+
+          <h3>Validasi Admin</h3>
+
+          <p>
+            Admin memeriksa laporan dan memberikan
+            tugas penjemputan kepada petugas.
+          </p>
+
+          <button class="text-button" data-detail="step-validation">
+            Lihat tahapan ↗
+          </button>
+
+        </article>
+
+
+        <article class="info-card workflow-card">
+
+          <span class="workflow-number">03</span>
+
+          <span class="icon-box icon-orange">🛵</span>
+
+          <h3>Penjemputan &amp; Sortir</h3>
+
+          <p>
+            Petugas melakukan penjemputan, penimbangan,
+            dan pemilahan sisa pangan.
+          </p>
+
+          <button class="text-button" data-detail="step-pickup">
+            Lihat tahapan ↗
+          </button>
+
+        </article>
+
+
+        <article class="info-card workflow-card">
+
+          <span class="workflow-number">04</span>
+
+          <span class="icon-box icon-purple">🦆</span>
+
+          <h3>Verifikasi Pakan</h3>
+
+          <p>
+            Admin memeriksa hasil sortir dan mengonfirmasi
+            penerimaan hasil layak pakan.
+          </p>
+
+          <button class="text-button" data-detail="step-verification">
+            Lihat tahapan ↗
+          </button>
+
+        </article>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =================================================
+       AKSES PENGGUNA
+  ================================================== -->
+
+  <section class="access-section" id="akses">
+
+    <div class="container">
+
+      <div class="section-heading">
+
+        <span class="section-kicker">AKSES SISTEM</span>
+
+        <h2>Mulai Menggunakan <span>SiBebek.</span></h2>
+
+        <p>
+          Pilih akses berdasarkan peran dan tanggung jawab
+          masing-masing pengguna.
+        </p>
+
+      </div>
+
+      <div class="access-grid">
+
+
+        <!-- WARGA -->
+
+        <article class="access-card">
+
+          <div class="access-card-head">
+            <span class="access-icon">🏡</span>
+            <span class="access-label">AKSES PUBLIK</span>
+          </div>
+
+          <h3>Warga / Supplier</h3>
+
+          <p class="access-description">
+            Akses bagi masyarakat yang ingin melaporkan sisa pangan
+            dan memantau riwayat laporan.
+          </p>
+
+          <div class="access-divider"></div>
+
+          <span class="access-list-title">
+            Fasilitas yang tersedia
+          </span>
+
+          <ul class="access-list">
+            <li>Melaporkan sisa pangan</li>
+            <li>Melihat riwayat laporan lokal</li>
+            <li>Mengakses panduan pemilahan</li>
+          </ul>
+
+          <a
+            href="./app.html?role=warga"
+            class="access-button"
+            data-role="warga">
+
+            Masuk sebagai Warga →
+          </a>
+
+        </article>
+
+
+        <!-- PETUGAS -->
+
+        <article class="access-card">
+
+          <div class="access-card-head">
+            <span class="access-icon">🛵</span>
+            <span class="access-label">LOGIN PETUGAS</span>
+          </div>
+
+          <h3>Petugas Lapangan</h3>
+
+          <p class="access-description">
+            Akses khusus petugas yang menjalankan proses
+            penjemputan dan pemilahan sisa pangan.
+          </p>
+
+          <div class="access-divider"></div>
+
+          <span class="access-list-title">
+            Fasilitas yang tersedia
+          </span>
+
+          <ul class="access-list">
+            <li>Melihat tugas penjemputan</li>
+            <li>Menginput hasil penimbangan</li>
+            <li>Melihat riwayat sortir</li>
+          </ul>
+
+          <a
+            href="./app.html?role=petugas"
+            class="access-button"
+            data-role="petugas">
+
+            Masuk sebagai Petugas →
+          </a>
+
+        </article>
+
+
+        <!-- ADMIN -->
+
+        <article class="access-card">
+
+          <div class="access-card-head">
+            <span class="access-icon">🛡️</span>
+            <span class="access-label">LOGIN ADMIN</span>
+          </div>
+
+          <h3>Admin / Pengelola</h3>
+
+          <p class="access-description">
+            Akses pengelola untuk validasi laporan,
+            pengawasan, dan administrasi sistem.
+          </p>
+
+          <div class="access-divider"></div>
+
+          <span class="access-list-title">
+            Fasilitas yang tersedia
+          </span>
+
+          <ul class="access-list">
+            <li>Memvalidasi laporan warga</li>
+            <li>Menugaskan petugas</li>
+            <li>Memantau statistik dan verifikasi pakan</li>
+          </ul>
+
+          <a
+            href="./app.html?role=admin"
+            class="access-button"
+            data-role="admin">
+
+            Masuk sebagai Admin →
+          </a>
+
+        </article>
+
+      </div>
+
+      <div class="access-note">
+        <span>ℹ️</span>
+
+        <p>
+          SiBebek merupakan prototipe. Login pada halaman ini
+          menggunakan simulasi frontend dan belum menyediakan
+          autentikasi backend atau sinkronisasi database terpusat.
+        </p>
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =================================================
+       MAPS DIGITAL
+  ================================================== -->
+
+  <section class="location-section" id="lokasi">
+
+    <div class="container">
+
+      <div class="section-heading">
+
+        <span class="section-kicker">LOKASI DIGITAL</span>
+
+        <h2>Peta Lokasi <span>SiBebek.</span></h2>
+
+        <p>
+          Ketahui lokasi perangkat yang mengakses aplikasi
+          SiBebek menggunakan GPS dan peta digital.
+        </p>
+
+      </div>
+
+
+      <div class="location-layout">
+
+
+        <!-- PANEL PETA -->
+
+        <article class="map-card">
+
+          <div class="map-heading">
+
+            <div>
+              <h3>📍 Maps Digital & GPS</h3>
+
+              <p>
+                Lokasi perangkat akan ditampilkan setelah
+                pengguna memberikan izin browser.
+              </p>
+            </div>
+
+            <span class="map-badge">
+              GPS LOCATION
+            </span>
+
+          </div>
+
+
+          <div class="map-container">
+
+            <div id="sibebekMap"></div>
+
+            <div
+              class="map-placeholder"
+              id="mapPlaceholder">
+
+              <div>
+                <div class="map-placeholder-icon">📍</div>
+
+                <strong>Lokasi Belum Diaktifkan</strong>
+
+                <p>
+                  Tekan Aktifkan Lokasi Saya untuk
+                  memperoleh koordinat perangkat.
+                </p>
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- TOMBOL GPS -->
+
+          <div class="map-actions">
+
+            <button
+              type="button"
+              class="map-button"
+              id="startLocation">
+
+              📍 Aktifkan Lokasi Saya
+
+            </button>
+
+
+            <button
+              type="button"
+              class="map-button secondary"
+              id="stopLocation"
+              disabled>
+
+              Hentikan Pelacakan
+
+            </button>
+
+
+            <button
+              type="button"
+              class="map-button secondary"
+              id="openMap"
+              disabled>
+
+              Buka OpenStreetMap ↗
+
+            </button>
+
+          </div>
+
+
+          <!-- STATUS GPS -->
+
+          <div
+            class="map-status"
+            id="locationStatus"
+            role="status"
+            aria-live="polite">
+
+            Menunggu izin akses lokasi perangkat.
+
+          </div>
+
+
+          <!-- KOORDINAT -->
+
+          <div class="location-details">
+
+            <div class="location-item">
+              <small>Latitude</small>
+              <strong id="latitude">Belum tersedia</strong>
+            </div>
+
+            <div class="location-item">
+              <small>Longitude</small>
+              <strong id="longitude">Belum tersedia</strong>
+            </div>
+
+            <div class="location-item">
+              <small>Akurasi GPS</small>
+              <strong id="accuracy">Belum tersedia</strong>
+            </div>
+
+            <div class="location-item">
+              <small>Waktu Pembaruan</small>
+              <strong id="locationTime">Belum tersedia</strong>
+            </div>
+
+          </div>
+
+          <div class="map-note">
+            Peta menggunakan OpenStreetMap dan Leaflet.
+            Lokasi hanya diambil setelah pengguna menyetujui izin.
+            Akurasi bergantung pada perangkat, GPS, jaringan,
+            dan kondisi lingkungan.
+          </div>
+
+        </article>
+
+
+        <!-- PANEL WAKTU DAN INFORMASI -->
+
+        <div class="location-side">
+
+
+          <!-- JAM REALTIME -->
+
+          <article class="clock-card">
+
+            <span class="clock-kicker">
+              WAKTU SISTEM
+            </span>
+
+            <h3>Jam Real-Time</h3>
+
+            <div class="clock-time" id="clockTime">
+              --:--:--
+            </div>
+
+            <div class="clock-date" id="clockDate">
+              Memuat tanggal...
+            </div>
+
+            <div class="clock-zone">
+              <span class="clock-dot"></span>
+              <span>Asia/Jakarta · WIB (UTC+7)</span>
+            </div>
+
+          </article>
+
+
+          <article class="location-info-card">
+
+            <h3>ℹ️ Informasi Lokasi</h3>
+
+            <p>
+              Lokasi perangkat diperoleh melalui Geolocation API
+              browser. Sistem tidak otomatis mengambil lokasi
+              saat halaman pertama kali dibuka.
+            </p>
+
+          </article>
+
+
+          <article class="location-info-card">
+
+            <h3>📌 Lokasi Operasional</h3>
+
+            <p>
+              Peta ini menunjukkan lokasi perangkat pengguna.
+              Lokasi tetap kantor RW, TPS, atau titik pengelolaan
+              harus ditambahkan menggunakan koordinat resmi.
+            </p>
+
+          </article>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =================================================
+       PENUTUP
+  ================================================== -->
+
+  <section class="closing-section">
+
+    <div class="container closing-inner">
+
+      <div>
+
+        <span class="closing-label">
+          SI BEBEK · SISTEM PANGAN SIRKULAR
+        </span>
+
+        <h2>
+          Sisa Pangan Bukan Akhir,
+          Melainkan Awal Pemanfaatan Baru.
+        </h2>
+
+        <p>
+          Bersama masyarakat, bangun pengelolaan sisa pangan
+          yang lebih terarah dan bermanfaat.
+        </p>
+
+      </div>
+
+      <a href="#akses" class="closing-button">
+        Pilih Akses →
+      </a>
+
+    </div>
+
+  </section>
+
+</main>
+
+
+<!-- =================================================
+     FOOTER
+================================================== -->
+
+<footer class="site-footer">
+
+  <div class="container footer-inner">
+
+    <div class="footer-brand">
+      <strong>🦆 SiBebek</strong>
+      <small>Sistem Pengelolaan Pangan Sirkular</small>
+    </div>
+
+    <p>
+      © 2026 SiBebek Prototype. Dikembangkan untuk mendukung
+      pengelolaan sisa pangan berbasis masyarakat.
+    </p>
+
+    <a href="#top" class="footer-top">
+      Kembali ke Atas ↑
+    </a>
+
+  </div>
+
+</footer>
+
+
+<!-- =================================================
+     POPUP DETAIL
+================================================== -->
+
+<dialog class="detail-dialog" id="detailDialog">
+
+  <div class="dialog-content">
+
+    <button
+      type="button"
+      class="dialog-close"
+      data-dialog-close
+      aria-label="Tutup popup">
+      ×
+    </button>
+
+    <div id="detailBody"></div>
+
+  </div>
+
+</dialog>
+
+
+<!-- =================================================
+     POPUP LOGIN PETUGAS DAN ADMIN
+================================================== -->
+
+<dialog id="loginDialog">
+
+  <div class="dialog-content">
+
+    <button
+      type="button"
+      class="dialog-close"
+      data-login-close
+      aria-label="Tutup login">
+      ×
+    </button>
+
+    <span class="login-kicker">
+      SIBEBEK USER AUTHENTICATION
+    </span>
+
+    <h2 id="loginTitle">
+      Login Pengguna
+    </h2>
+
+    <p id="loginDescription">
+      Masukkan username dan password untuk melanjutkan.
+    </p>
+
+    <form class="login-form" id="loginForm">
+
+      <div>
+
+        <label for="loginUsername">
+          Username
+        </label>
+
+        <input
+          type="text"
+          id="loginUsername"
+          autocomplete="username"
+          required>
+
+      </div>
+
+      <div>
+
+        <label for="loginPassword">
+          Password
+        </label>
+
+        <input
+          type="password"
+          id="loginPassword"
+          autocomplete="current-password"
+          required>
+
+      </div>
+
+      <div
+        class="login-error"
+        id="loginError"
+        role="alert">
+
+        Username atau password tidak sesuai.
+
+      </div>
+
+      <button type="submit" class="login-submit">
+        Masuk ke Dashboard →
+      </button>
+
+    </form>
+
+    <p class="login-note">
+      Akses ini adalah simulasi prototipe frontend.
+      Untuk penggunaan resmi, autentikasi harus dilakukan
+      melalui backend yang aman.
+    </p>
+
+  </div>
+
+</dialog>
+
+
+<!-- =================================================
+     TOAST NOTIFICATION
+================================================== -->
+
+<div class="toast" id="toast" role="status"></div>
+
+
+<!-- =================================================
+     LEAFLET JAVASCRIPT
+================================================== -->
+
+<script
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+  crossorigin="">
+</script>
+
+
+<!-- =================================================
+     JAVASCRIPT SIBEBEK
+================================================== -->
+
+<script>
+
+(() => {
+
+  "use strict";
+
+
+  // ==========================================
+  // 1. DATA DETAIL POPUP
+  // ==========================================
+
+  const detailData = {
+
+    "summary-users": {
+      title: "Tiga Peran Pengguna",
+      text: "SiBebek menghubungkan tiga kelompok pengguna dalam satu sistem pengelolaan sisa pangan.",
+      items: [
+        "Warga: melaporkan sisa pangan dan memantau laporan.",
+        "Petugas: menjemput, menimbang, dan memilah sisa pangan.",
+        "Admin: memverifikasi laporan dan mengelola sistem."
+      ]
+    },
+
+    "summary-process": {
+      title: "Empat Tahap Pengelolaan",
+      text: "Alur pengelolaan dilakukan secara terstruktur.",
+      items: [
+        "Pelaporan warga.",
+        "Validasi admin.",
+        "Penjemputan dan pemilahan petugas.",
+        "Verifikasi hasil pengelolaan."
+      ]
+    },
+
+    "summary-purpose": {
+      title: "Satu Tujuan Bersama",
+      text: "Mendukung sistem pangan sirkular berbasis masyarakat.",
+      items: [
+        "Mengurangi sisa pangan yang tidak termanfaatkan.",
+        "Meningkatkan pencatatan dan pengawasan.",
+        "Mendorong pemanfaatan sisa pangan yang sesuai."
+      ]
+    },
+
+    "about-system": {
+      title: "Sistem Pengelolaan Sisa Pangan",
+      text: "SiBebek merupakan prototipe sistem informasi yang menghubungkan warga, petugas, dan admin.",
+      items: [
+        "Pendataan laporan sisa pangan.",
+        "Pengelolaan aktivitas penjemputan.",
+        "Dokumentasi hasil pemilahan."
+      ]
+    },
+
+    "about-purpose": {
+      title: "Tujuan SiBebek",
+      text: "Membuat proses pengelolaan sisa pangan lebih teratur, transparan, dan terdokumentasi.",
+      items: [
+        "Memudahkan pelaporan.",
+        "Mendukung pengawasan pengelolaan.",
+        "Menyediakan informasi aktivitas."
+      ]
+    },
+
+    "about-benefit": {
+      title: "Manfaat SiBebek",
+      text: "SiBebek membantu masyarakat mengelola sisa pangan secara lebih terarah.",
+      items: [
+        "Meningkatkan kesadaran pengelolaan pangan.",
+        "Mempermudah koordinasi warga dan petugas.",
+        "Mendukung pemanfaatan sisa pangan."
+      ]
+    },
+
+    "feature-report": {
+      title: "Pelaporan Sisa Pangan",
+      text: "Warga dapat menyampaikan informasi sisa pangan yang tersedia.",
+      items: [
+        "Jenis sisa pangan.",
+        "Estimasi berat.",
+        "Wilayah dan lokasi.",
+        "Waktu laporan."
+      ]
+    },
+
+    "feature-pickup": {
+      title: "Penjemputan dan Sortir",
+      text: "Petugas melaksanakan kegiatan penjemputan serta pemilahan.",
+      items: [
+        "Melihat tugas penjemputan.",
+        "Mencatat berat aktual.",
+        "Memilah hasil pengumpulan.",
+        "Memperbarui status kegiatan."
+      ]
+    },
+
+    "feature-monitor": {
+      title: "Monitoring dan Validasi",
+      text: "Admin memiliki tanggung jawab mengelola data dan memantau aktivitas.",
+      items: [
+        "Memeriksa laporan.",
+        "Menugaskan petugas.",
+        "Memeriksa hasil pemilahan.",
+        "Melihat rekapitulasi."
+      ]
+    },
+
+    "feature-history": {
+      title: "Riwayat Aktivitas",
+      text: "Riwayat aktivitas menjadi dokumentasi perubahan dan proses sistem.",
+      items: [
+        "Riwayat laporan.",
+        "Riwayat penjemputan.",
+        "Riwayat perubahan status.",
+        "Riwayat verifikasi."
+      ]
+    },
+
+    "step-report": {
+      title: "Tahap 1 — Pelaporan Warga",
+      text: "Warga membuat laporan mengenai sisa pangan yang tersedia.",
+      items: [
+        "Mengisi informasi jenis pangan.",
+        "Mengisi estimasi berat.",
+        "Mengisi alamat atau lokasi.",
+        "Mengirimkan laporan."
+      ]
+    },
+
+    "step-validation": {
+      title: "Tahap 2 — Validasi Admin",
+      text: "Admin memeriksa informasi laporan dan menentukan tindak lanjut.",
+      items: [
+        "Memeriksa kelengkapan laporan.",
+        "Memvalidasi data.",
+        "Menentukan petugas penjemputan."
+      ]
+    },
+
+    "step-pickup": {
+      title: "Tahap 3 — Penjemputan dan Sortir",
+      text: "Petugas melaksanakan pengumpulan dan pemilahan sisa pangan.",
+      items: [
+        "Melakukan penjemputan.",
+        "Melakukan penimbangan.",
+        "Memisahkan material sesuai kondisi.",
+        "Mencatat hasil pengumpulan."
+      ]
+    },
+
+    "step-verification": {
+      title: "Tahap 4 — Verifikasi Pakan",
+      text: "Admin memeriksa hasil pemilahan untuk memastikan pencatatan akhir.",
+      items: [
+        "Memeriksa hasil sortir.",
+        "Mengonfirmasi data.",
+        "Memperbarui status laporan."
+      ]
+    }
+
+  };
+
+
+  // ==========================================
+  // 2. FUNGSI POPUP DETAIL
+  // ==========================================
+
+  const detailDialog =
+    document.getElementById("detailDialog");
+
+  const detailBody =
+    document.getElementById("detailBody");
+
+
+  document.querySelectorAll("[data-detail]").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      const key = button.dataset.detail;
+
+      const data = detailData[key];
+
+      if (!data) return;
+
+      const items = data.items
+        .map(item => `<li>${item}</li>`)
+        .join("");
+
+      detailBody.innerHTML = `
+        <span class="section-kicker">INFORMASI SIBEBEK</span>
+        <h2>${data.title}</h2>
+        <p>${data.text}</p>
+        <ul>${items}</ul>
+      `;
+
+      detailDialog.showModal();
+
+    });
+
+  });
+
+
+  document.querySelectorAll("[data-dialog-close]").forEach(button => {
+
+    button.addEventListener("click", () => {
+      detailDialog.close();
+    });
+
+  });
+
+
+  // ==========================================
+  // 3. KONFIGURASI AKSES ROLE
+  // ==========================================
+
+  const credentials = {
+
+    warga: {
+      username: "warga",
+      password: null
+    },
+
+    petugas: {
+      username: "petugas",
+      password: "petugas sibebek"
+    },
+
+    admin: {
+      username: "admin",
+      password: "admin sibebek"
+    }
+
+  };
+
+
+  // ==========================================
+  // 4. LOGIN MODAL
+  // ==========================================
+
+  const loginDialog =
+    document.getElementById("loginDialog");
+
+  const loginForm =
+    document.getElementById("loginForm");
+
+  const loginTitle =
+    document.getElementById("loginTitle");
+
+  const loginDescription =
+    document.getElementById("loginDescription");
+
+  const loginUsername =
+    document.getElementById("loginUsername");
+
+  const loginPassword =
+    document.getElementById("loginPassword");
+
+  const loginError =
+    document.getElementById("loginError");
+
+  let selectedRole = null;
+
+
+  // Tutup login.
+  document.querySelectorAll("[data-login-close]").forEach(button => {
+
+    button.addEventListener("click", () => {
+      loginDialog.close();
+    });
+
+  });
+
+
+  // ==========================================
+  // 5. PROSES PILIH ROLE
+  // ==========================================
+
+  document.querySelectorAll("[data-role]").forEach(button => {
+
+    button.addEventListener("click", event => {
+
+      event.preventDefault();
+
+      const role = button.dataset.role;
+
+      selectedRole = role;
+
+      // Warga langsung masuk tanpa password.
+      if (role === "warga") {
+
+        window.location.href = "./app.html?role=warga";
+
+        return;
+
+      }
+
+      const account = credentials[role];
+
+      if (!account) return;
+
+      loginTitle.textContent =
+        role === "admin" ? "Login Admin" : "Login Petugas";
+
+      loginDescription.textContent =
+        role === "admin"
+          ? "Masukkan kredensial Admin untuk mengakses pengelolaan sistem."
+          : "Masukkan kredensial Petugas untuk melanjutkan operasional.";
+
+      loginUsername.value = account.username;
+
+      loginPassword.value = "";
+
+      loginError.classList.remove("show");
+
+      loginDialog.showModal();
+
+    });
+
+  });
+
+
+  // ==========================================
+  // 6. VALIDASI LOGIN
+  // ==========================================
+
+  loginForm.addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    const username =
+      loginUsername.value.trim().toLowerCase();
+
+    const password =
+      loginPassword.value;
+
+    const account = credentials[selectedRole];
+
+    if (!account) return;
+
+    const valid =
+      username === account.username &&
+      password === account.password;
+
+    if (!valid) {
+
+      loginError.textContent =
+        "Username atau password tidak sesuai.";
+
+      loginError.classList.add("show");
+
+      loginPassword.value = "";
+
+      loginPassword.focus();
+
+      return;
+
+    }
+
+    // Login demo berhasil.
+    loginError.classList.remove("show");
+
+    window.location.href =
+      "./app.html?role=" +
+      encodeURIComponent(selectedRole);
+
+  });
+
+
+  // ==========================================
+  // 7. JAM REALTIME WIB
+  // ==========================================
+
+  const clockTime =
+    document.getElementById("clockTime");
+
+  const clockDate =
+    document.getElementById("clockDate");
+
+
+  const timeFormatter = new Intl.DateTimeFormat("id-ID", {
+
+    timeZone: "Asia/Jakarta",
+
+    hour: "2-digit",
+
+    minute: "2-digit",
+
+    second: "2-digit",
+
+    hour12: false
+
+  });
+
+
+  const dateFormatter = new Intl.DateTimeFormat("id-ID", {
+
+    timeZone: "Asia/Jakarta",
+
+    weekday: "long",
+
+    day: "2-digit",
+
+    month: "long",
+
+    year: "numeric"
+
+  });
+
+
+  function updateClock() {
+
+    const now = new Date();
+
+    clockTime.textContent =
+      timeFormatter.format(now);
+
+    clockDate.textContent =
+      dateFormatter.format(now);
+
+  }
+
+
+  updateClock();
+
+  setInterval(updateClock, 1000);
+
+
+  // ==========================================
+  // 8. MAPS DIGITAL / GPS
+  // ==========================================
+
+  const mapElement =
+    document.getElementById("sibebekMap");
+
+  const mapPlaceholder =
+    document.getElementById("mapPlaceholder");
+
+  const startButton =
+    document.getElementById("startLocation");
+
+  const stopButton =
+    document.getElementById("stopLocation");
+
+  const openMapButton =
+    document.getElementById("openMap");
+
+  const locationStatus =
+    document.getElementById("locationStatus");
+
+  const latitudeElement =
+    document.getElementById("latitude");
+
+  const longitudeElement =
+    document.getElementById("longitude");
+
+  const accuracyElement =
+    document.getElementById("accuracy");
+
+  const locationTimeElement =
+    document.getElementById("locationTime");
+
+
+  let map = null;
+
+  let userMarker = null;
+
+  let accuracyCircle = null;
+
+  let watchId = null;
+
+  let currentLocation = null;
+
+
+  const locationTimeFormatter =
+    new Intl.DateTimeFormat("id-ID", {
+
+      timeZone: "Asia/Jakarta",
+
+      day: "2-digit",
+
+      month: "short",
+
+      year: "numeric",
+
+      hour: "2-digit",
+
+      minute: "2-digit",
+
+      second: "2-digit",
+
+      hour12: false
+
+    });
+
+
+  // ==========================================
+  // 9. STATUS GPS
+  // ==========================================
+
+  function setLocationStatus(message, type = "") {
+
+    locationStatus.textContent = message;
+
+    locationStatus.className = "map-status";
+
+    if (type) {
+      locationStatus.classList.add(type);
+    }
+
+  }
+
+
+  // ==========================================
+  // 10. INISIALISASI PETA
+  // ==========================================
+
+  function initializeMap(latitude, longitude) {
+
+    const coordinates = [latitude, longitude];
+
+    if (!map) {
+
+      map = L.map("sibebekMap", {
+
+        zoomControl: true,
+
+        scrollWheelZoom: true
+
+      }).setView(coordinates, 17);
+
+
+      L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+
+          maxZoom: 19,
+
+          attribution:
+            '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+
+        }
+
+      ).addTo(map);
+
+    } else {
+
+      map.setView(coordinates, 17);
+
+    }
+
+
+    requestAnimationFrame(() => {
+      map.invalidateSize();
+    });
+
+  }
+
+
+  // ==========================================
+  // 11. MARKER DAN RADIUS AKURASI
+  // ==========================================
+
+  function updateMapMarker(latitude, longitude, accuracy) {
+
+    const coordinates = [latitude, longitude];
+
+    if (!userMarker) {
+
+      userMarker = L.marker(coordinates)
+        .addTo(map)
+        .bindPopup(
+          "<strong>Lokasi Perangkat Anda</strong><br>SiBebek GPS"
+        );
+
+    } else {
+
+      userMarker.setLatLng(coordinates);
+
+    }
+
+
+    if (!accuracyCircle) {
+
+      accuracyCircle = L.circle(coordinates, {
+
+        radius: Math.max(accuracy, 1),
+
+        color: "#176b45",
+
+        fillColor: "#38a169",
+
+        fillOpacity: .13,
+
+        weight: 2
+
+      }).addTo(map);
+
+    } else {
+
+      accuracyCircle.setLatLng(coordinates);
+
+      accuracyCircle.setRadius(
+        Math.max(accuracy, 1)
+      );
+
+    }
+
+
+    map.panTo(coordinates);
+
+  }
+
+
+  // ==========================================
+  // 12. MENAMPILKAN HASIL GPS
+  // ==========================================
+
+  function showLocation(position) {
+
+    const latitude =
+      position.coords.latitude;
+
+    const longitude =
+      position.coords.longitude;
+
+    const accuracy =
+      position.coords.accuracy;
+
+
+    currentLocation = {
+      latitude,
+      longitude,
+      accuracy,
+      timestamp: position.timestamp
+    };
+
+
+    initializeMap(latitude, longitude);
+
+
+    updateMapMarker(
+      latitude,
+      longitude,
+      accuracy
+    );
+
+
+    mapPlaceholder.hidden = true;
+
+
+    latitudeElement.textContent =
+      latitude.toFixed(6);
+
+    longitudeElement.textContent =
+      longitude.toFixed(6);
+
+    accuracyElement.textContent =
+      "± " + Math.round(accuracy) + " meter";
+
+    locationTimeElement.textContent =
+      locationTimeFormatter.format(
+        new Date(position.timestamp)
+      ) + " WIB";
+
+
+    openMapButton.disabled = false;
+
+    startButton.disabled = false;
+
+    startButton.textContent =
+      "📍 Lokasi Aktif";
+
+
+    setLocationStatus(
+      "Lokasi berhasil diperoleh. Posisi diperbarui berdasarkan koordinat perangkat.",
+      "success"
+    );
+
+  }
+
+
+  // ==========================================
+  // 13. ERROR GPS
+  // ==========================================
+
+  function handleLocationError(error) {
+
+    let message = "";
+
+    switch (error.code) {
+
+      case 1:
+
+        message =
+          "Izin lokasi ditolak. Aktifkan izin lokasi di pengaturan browser.";
+
+        stopTracking(false);
+
+        break;
+
+      case 2:
+
+        message =
+          "Lokasi perangkat belum tersedia. Periksa GPS dan koneksi perangkat.";
+
+        stopTracking(false);
+
+        break;
+
+      case 3:
+
+        message =
+          "Waktu pengambilan lokasi habis. Silakan coba kembali.";
+
+        stopTracking(false);
+
+        break;
+
+      default:
+
+        message =
+          "Terjadi kesalahan ketika mengambil lokasi.";
+
+        stopTracking(false);
+
+    }
+
+    setLocationStatus(message, "error");
+
+  }
+
+
+  // ==========================================
+  // 14. MEMULAI PELACAKAN
+  // ==========================================
+
+  function startTracking() {
+
+    if (!navigator.geolocation) {
+
+      setLocationStatus(
+        "Browser tidak mendukung fitur geolocation.",
+        "error"
+      );
+
+      return;
+
+    }
+
+
+    if (!window.isSecureContext) {
+
+      setLocationStatus(
+        "GPS membutuhkan koneksi HTTPS atau localhost.",
+        "error"
+      );
+
+      return;
+
+    }
+
+
+    if (typeof L === "undefined") {
+
+      setLocationStatus(
+        "Peta gagal dimuat. Periksa koneksi internet.",
+        "error"
+      );
+
+      return;
+
+    }
+
+
+    // Hentikan watch sebelumnya.
+    if (watchId !== null) {
+
+      navigator.geolocation.clearWatch(watchId);
+
+      watchId = null;
+
+    }
+
+
+    startButton.disabled = true;
+
+    stopButton.disabled = false;
+
+    startButton.textContent =
+      "Mengaktifkan GPS...";
+
+
+    setLocationStatus(
+      "Meminta izin lokasi perangkat. Silakan izinkan akses GPS pada browser."
+    );
+
+
+    watchId = navigator.geolocation.watchPosition(
+
+      showLocation,
+
+      handleLocationError,
+
+      {
+
+        enableHighAccuracy: true,
+
+        maximumAge: 5000,
+
+        timeout: 20000
+
+      }
+
+    );
+
+  }
+
+
+  // ==========================================
+  // 15. MENGHENTIKAN PELACAKAN
+  // ==========================================
+
+  function stopTracking(showMessage = true) {
+
+    if (watchId !== null) {
+
+      navigator.geolocation.clearWatch(watchId);
+
+      watchId = null;
+
+    }
+
+
+    startButton.disabled = false;
+
+    startButton.textContent =
+      "📍 Aktifkan Lokasi Saya";
+
+    stopButton.disabled = true;
+
+
+    if (showMessage) {
+
+      setLocationStatus(
+        "Pelacakan dihentikan. Koordinat terakhir tetap ditampilkan."
+      );
+
+    }
+
+  }
+
+
+  // ==========================================
+  // 16. BUKA OPENSTREETMAP
+  // ==========================================
+
+  function openExternalMap() {
+
+    if (!currentLocation) return;
+
+
+    const latitude =
+      currentLocation.latitude;
+
+    const longitude =
+      currentLocation.longitude;
+
+
+    const url =
+      "https://www.openstreetmap.org/" +
+      "?mlat=" + latitude +
+      "&mlon=" + longitude +
+      "#map=18/" +
+      latitude +
+      "/" +
+      longitude;
+
+
+    window.open(
+      url,
+      "_blank",
+      "noopener,noreferrer"
+    );
+
+  }
+
+
+  // ==========================================
+  // 17. EVENT TOMBOL GPS
+  // ==========================================
+
+  startButton.addEventListener(
+    "click",
+    startTracking
+  );
+
+  stopButton.addEventListener(
+    "click",
+    () => stopTracking(true)
+  );
+
+  openMapButton.addEventListener(
+    "click",
+    openExternalMap
+  );
+
+
+  // ==========================================
+  // 18. MEMBERSIHKAN GPS
+  // ==========================================
+
+  window.addEventListener("pagehide", () => {
+
+    if (watchId !== null) {
+
+      navigator.geolocation.clearWatch(watchId);
+
+      watchId = null;
+
+    }
+
+  });
+
+
+})();
+
+</script>
+
+</body>
+</html>
